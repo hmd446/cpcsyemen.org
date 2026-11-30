@@ -1,26 +1,35 @@
-# Virtual environment
-.venv/
-venv/
-env/
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
-# Python caches
-__pycache__/
-*.py[cod]
-*$py.class
-.python-version
+# Next.js
+.next/
+out/
+build/
 
-# SQLite database (created at runtime)
-monitor/cpcs_platform.db
-*.db
-*.sqlite
-*.sqlite3
-
-# OS artifacts
+# Misc
 .DS_Store
-Thumbs.db
+*.pem
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel
+.vercel
+
+# Python venv (from previous prototype)
+.venv/
+monitor/cpcs_platform.db
+monitor/__pycache__/
+
+# TypeScript
+*.tsbuildinfo

@@ -1,0 +1,14 @@
+{
+  "id": "home-page",
+  "title_ar": "الرئيسية",
+  "title_en": "Home",
+  "slug": "",
+  "content_ar": "<h2>مركز دراسات السلام والمُناخ – CPCS</h2><p>منظمة مجتمع مدني يمنية غير ربحية تسعى إلى بناء السلام البيئي والمجتمعي والتنمية المستدامة في اليمن، من خلال تعزيز المرونة وتقليل الهشاشة والحد من مخاطر الكوارث والنزاعات المجتمعية الناتجة عن آثار تغير المُناخ.</p><h3>قيمنا</h3><ul><li>العدالة البيئية والاجتماعية</li><li>الاستدامة</li><li>الشراكة</li><li>التمكين</li><li>الابتكار</li><li>المهنية</li><li>النزاهة والشفافية</li></ul>",
+  "content_en": "<h2>Center for Peace and Climate Studies (CPCS)</h2><p>A Yemeni non-profit civil society organization seeking to build environmental and community peace and sustainable development in Yemen, by enhancing resilience, reducing vulnerability, and limiting the risks of disasters and community conflicts resulting from climate change effects.</p><h3>Our Values</h3><ul><li>Environmental and social justice</li><li>Sustainability</li><li>Partnership</li><li>Empowerment</li><li>Innovation</li><li>Professionalism</li><li>Integrity and transparency</li></ul>",
+  "excerpt_ar": "الصفحة الرئيسية لمركز دراسات السلام والمُناخ",
+  "excerpt_en": "Homepage of the Center for Peace and Climate Studies",
+  "featured_image": "/images/hero.jpg",
+  "status": "published",
+  "created_at": "2026-01-01T00:00:00.000Z",
+  "updated_at": "2026-11-30T00:00:00.000Z"
+}

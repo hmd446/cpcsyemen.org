@@ -1,90 +1,156 @@
-# cpcsyemen.org — CPCS Digital Monitoring Platform (Prototype)
+# CPCS — Digital Monitoring Platform & CMS
 
-This repository contains a working prototype of the **digital monitoring platform and interactive map** requested in the CPCS job posting
-"الاحتياج الى خدمات برمجية" (Need for Programming Services) — Project "مناصرة 2: تعزيز الصمود الرقمي للنساء ومكافحة العنف الرقمي في اليمن".
+منصة رقمية متكاملة لرصد وتوثيق العنف الرقمي ضد النساء، مع نظام إدارة محتوى (CMS) كامل يسمح لإدارة الموقع بتشغيل المنصة بسهولة دون حاجة למطور.
 
-It was built to support a proposal/application for the 30-day web-development contract (Dec 12, 2026 – Jan 30, 2027). The prototype serves as
-both a proof of concept and a portfolio sample ("نماذج أو روابط لأعمال سابقة ذات صلة") required in the application.
-
-> **Application deadline:** December 4, 2026. Apply via: https://forms.gle/VryS8DU878HGk377A
+مبنية على هوية بصرية لمركز دراسات السلام والمُناخ (CPCS) — ألوان خضراء، واجهة عربية أولوية (RTL)، متجاوبة مع جميع الأجهزة.
 
 ---
 
-## What the platform implements (per the TOR)
+## ما يحتويه المشروع
 
-- **Incident documentation platform** — entry form to document digital-violence cases, classify by type/source/severity/location, attach notes and files.
-- **Search, filter, classification** and management of duplicate/incomplete cases.
-- **Internal dashboards/reports** (indicators, trends, targeting sources) separated from the public view.
-- **User management control panel** — system administrator, data entry, reviewer, viewer.
-- **Bilingual Arabic/English responsive interface** (Arabic-first, RTL), light and suitable for weak internet and mobile devices.
-- **Interactive map** integrated with the platform via automatic, secure synchronization (Leaflet + GeoJSON API).
-- **Privacy & digital security** — victim anonymity by default, reporter data access-restricted, audit log, privacy/data-retention settings.
-- **User guide / settings** area for privacy and data-retention policies.
+### المنصة الرقمية (الواجهة العامة)
+- **الصفحة الرئيسية** — تعريف بالمنصة وأهدافها ومميزاتها
+- **لوحة التحكم العامة** — عرض إحصائيات الحالات (إجمالي، قيد الانتظار، تحت المراجعة، موثق، مغلق) وجدول بأحدث الحالات
+- **الخريطة التفاعلية** — خريطة Leaflet تظهر توزيع الحالات جغرافياً مع نبذ ملونة حسب الحالة والشدة
+- **نموذج الإبلاغ عن حالة** — نموذج شامل لإدخال حالات العنف الرقمي مع إخفاء الهوية افتراضياً، تصنيف النوع والمنصة والشدة والموقع الجغرافي
+- **صفحة تفاصيل الحالة** — عرض تفاصيل كل حالة مع موقعها على الخريطة
+- **صفحات site عادية** — عن المركز، الخدمات، الوظائف، المدونة، التواصل معنا
 
-## Roles and default accounts (seed data)
+### نظام إدارة المحتوى (CMS) — لوحة المسؤول
+- **تسجيل دخول آمن** للمسؤول (حساب تجريبي: `admin` / `Admin123!`)
+- **لوحة تحكم** مع إحصائيات سريعة وإجراءات سريعة
+- **إدارة الصفحات** — إنشاء، تعديل، حذف، نشر/إخفاء
+- **إدارة المقالات** — 분류 المنشورات، النشر، التعديل
+- **إدارة الخدمات** — إدارة بطاقات الخدمات مع أيقونات وصور
+- **إدارة الوظائف** — نشر الوظائف الشاغرة مع مواعيد अंत وروابط التقديم
+- **إدارة الوسائط** — رفع وإدارة الصور والملفات
+- **الإعدادات** — تخصيص اسم الموقع، الشعار، الألوان، معلومات التواصل، روابط التواصل الاجتماعي
 
-| Role | Username | Password |
-|------|----------|----------|
-| System Administrator | `admin` | `Admin123!` |
-| Data Entry | `data_entry` | `Entry123!` |
-| Reviewer | `reviewer` | `Review123!` |
-| Viewer | `viewer` | `View123!` |
+### واجهة برمجية (API)
+- `/api/monitoring/incidents` — GET (جلب الحالات)، POST (إضافة حالة جديدة)
+- `/api/cms/*` — إدارة كاملة لكل المحتوى (CRUD)
 
-## Quick start
+---
 
+## البدء السريع (التطوير المحلي)
+
+### المتطلبات
+- Node.js 18+
+- npm أو yarn
+
+### التشغيل
 ```bash
-# Clone / open this repository
+#Enter the project folder
 cd /home/user/cpcsyemen.org
 
-# Create and activate a virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
+#Install dependencies
+npm install
 
-# Install dependencies
-pip install -r requirements.txt
+#Run in development mode
+npm run dev
 
-# (Optional) seed sample incidents
-python monitor/seeds.py
-
-# Run the platform
-python monitor/run.py
-# Open: http://localhost:8000
+#Open in browser: http://localhost:3000
 ```
 
-The app binds to `0.0.0.0:8000`. SQLite database file: `monitor/cpcs_platform.db` (created automatically on first run).
-
-## Repository layout
-
-```
-monitor/            # FastAPI platform (backend + Jinja2 templates + static assets)
-  app.py            # Application + all routes (pages, auth, incidents, map, users, settings, APIs)
-  database.py       # SQLAlchemy SQLite setup
-  models.py         # User, Incident, AuditLog, Setting models
-  auth.py           # JWT auth, password hashing, role-based access, default-user seeding
-  schemas.py        # Pydantic request/response schemas
-  seeds.py          # Sample data + default accounts
-  run.py            # Uvicorn entry point
-  static/css/style.css
-  static/js/app.js  # Leaflet map + frontend helpers
-  templates/*.html  # Bilingual (Arabic/English) RTL pages
-proposal/           # Application documents to win the contract
-  technical_proposal_ar.md
-  technical_proposal_en.md
-  financial_proposal_usd.md
-  application_checklist.md
-```
-
-## Application documents (Arabic, per the CPCS announcement)
-
-See `proposal/application_checklist.md` for what to submit via the Google Form:
-1. Technical proposal (signed/stamped) — `proposal/technical_proposal_ar.md`
-2. Financial proposal in USD — `proposal/financial_proposal_usd.md`
-3. Updated CV (you provide)
-4. Previous work samples — point to this running prototype
-5. Copy of personal ID (you provide)
-
-The technical proposal explicitly lists the ten commitments/guarantees required by the announcement.
+### بيانات الدخول التجريبية للوحة المسؤول
+- **الرابط:** http://localhost:3000/cms/login
+- **اسم المستخدم:** `admin`
+- **كلمة المرور:** `Admin123!`
 
 ---
 
-Built as a prototype to support a proposal to CPCS. Ownership of deliverables transfers to CPCS upon contract award per the announcement terms.
+## النشر على Vercel (مستضاف ومجاني)
+
+هذا المشروع جاهز للنشر على Vercel بنقرة واحدة:
+
+### الخطوة 1: رفع الكود إلى GitHub
+```bash
+git init
+git add .
+git commit -m "Initial commit: CPCS monitoring platform + CMS"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/cpcsyemen.org.git
+git push -u origin main
+```
+
+### الخطوة 2: الاتصال بـ Vercel
+1. اذهب إلى [vercel.com](https://vercel.com) وسجل دخولك باستخدام حساب GitHub
+2. اضغط على **"Add New Project"**
+3. اختر مستودع `cpcsyemen.org`
+4. اضغط على **"Deploy"**
+
+سيكتشف Vercel تلقائياً أن المشروع مبني على Next.js ويطبق الإعدادات الصحيحة من `vercel.json`.
+
+### الخطوة 3: استخدام الموقع
+بعد النشر، ستحصل على رابط مثل:
+`https://cpcsyemen.org.vercel.app`
+
+يمكنك ربط نطاق خاص (مثل `cpcsyemen.org`) من إعدادات النطاق في Vercel.
+
+---
+
+## هيكل الملفات
+
+```
+cpcsyemen.org/
+├── public/                 # أصول ثابتة (أيقونة، صور)
+├── src/
+│   ├── app/                # صفحات Next.js (App Router)
+│   │   ├── page.tsx        # الصفحة الرئيسية
+│   │   ├── monitoring/     # المنصة الرقمية (عام)
+│   │   ├── cms/            # لوحة الإدارة (مسؤول فقط)
+│   │   ├── about/          # عن المركز
+│   │   ├── services/       # الخدمات
+│   │   ├── career/         # الوظائف
+│   │   ├── blog/           # المدونة
+│   │   └── contact/        # التواصل معنا
+│   ├── components/         # مكونات قابلة لإعادة الاستخدام
+│   │   ├── layout/         # الهيدر، الفوتر، تخطيط CMS
+│   │   └── cms/            # جداول البيانات، نماذج CMS
+│   ├── lib/                # مكتبات مساعدة (CMS storage، المصادقة)
+│   └── types/              # تعريفات TypeScript
+├── content/                # تخزين المحتوى كملفات JSON (قاعدة بيانات ملفات)
+│   ├── settings/
+│   ├── pages/
+│   ├── posts/
+│   ├── services/
+│   ├── careers/
+│   ├── media/
+│   ├── users/
+│   └── incidents/
+├── vercel.json             # إعدادات نشر Vercel
+├── next.config.js          # إعدادات Next.js
+├── tailwind.config.ts      # إعدادات تنسيق Tailwind
+├── tsconfig.json           # إعدادات TypeScript
+├── package.json            # تبعيات المشروع
+└── README.md               # هذا الملف
+```
+
+---
+
+## كيفية استخدام CMS لإدارة الموقع دون تدخل المطور
+
+1. دخول لوحة التحكم عبر `/cms/login` بحساب المسؤول
+2. من لوحة التحكم، يمكن إضافة وتعديل:
+   - **الصفحات:** عن المركز، تواصل معنا، إلخ.
+   - **المقالات:** أخبار وتقارير حديثة
+   - **الخدمات:** بطاقات الخدمات المعروضة في الصفحة الخاصة بالخدمات
+   - **الوظائف:** الوظائف الشاغرة مع رابط التقديم وموعد النهاية
+   - **الوسائط:** صور تُستخدم في الصفحات والمقالات
+   - **الإعدادات:** اسم الموقع، الشعار، اللون الأساسي، البريد، الهاتف، روابط التواصل الاجتماعي
+3. جميع التغييرات تُحفظ فوراً وتُظهر على الواجهة العامة دون الحاجة لإعادة النشر
+
+---
+
+## الخصوصية والأمان
+
+- إخفاء هوية المبلغ مفعل افتراضياً في جميع البلاغات
+- بيانات المبلغ (اسم، تواصل) تُحفظ بشكل منفصل ومقيدة الوصول (مسؤول النظام والمراجع فقط)
+- جميع البيانات تُخزن محلياً في ملفات JSON ضمن مجلد `content/` (يمكن نقلها لقاعدة بيانات حقيقية لاحقاً)
+- سجل تدقيق لجميع الإجراءات المسؤولة
+
+---
+
+## الترخيص
+
+مُعد لمركز دراسات السلام والمُناخ (CPCS) — جميع الحقوق محفوظة © 2026.

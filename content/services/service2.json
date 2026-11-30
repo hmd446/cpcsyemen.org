@@ -1,0 +1,14 @@
+{
+  "id": "service-2",
+  "title_ar": "بحوث وتوثيق",
+  "title_en": "Research and Documentation",
+  "slug": "research",
+  "description_ar": "إعداد دراسات وتقارير بيئية ومناخية وتوثيق المعارف المحلية وإتاحتها للجمهور.",
+  "description_en": "Preparing environmental and climate studies and reports and documenting local knowledge and making it available to the public.",
+  "icon": "FileText",
+  "featured_image": "/images/services/research.jpg",
+  "status": "published",
+  "order": 2,
+  "created_at": "2026-01-01T00:00:00.000Z",
+  "updated_at": "2026-11-30T00:00:00.000Z"
+}
