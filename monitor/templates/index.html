@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}الاحتياج إلى خدمات برمجية — منصة الرصد والتوثيق الرقمي | CPCS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <!-- Hero -->
+  <div class="rounded-2xl bg-cpcs-900 text-white p-8 md:p-12 mb-10 text-right">
+    <div class="inline-flex items-center gap-2 mb-4">
+      <span class="bg-green-500/20 px-3 py-1 rounded-full text-green-100 text-xs font-bold">نموذج أولي</span>
+      <span class="text-green-200 text-xs uppercase tracking-widest">Prototype</span>
+    </div>
+    <h1 class="text-3xl md:text-4xl font-bold leading-tight mb-4">
+      منصة رقمية لرصد وتوثيق العنف الرقمي الموجه ضد النساء
+    </h1>
+    <p class="text-green-100 text-lg md:text-xl leading-relaxed mb-6 max-w-xl">
+      نظام مترابط للرصد والتوثيق والتحليل، وقسم تفاعلي مدمج لعرض البيانات المتعلقة بالعنف الرقمي والعنف القائم على النوع الاجتماعي في اليمن — مع مبادئ الخصوصية وإخفاء الهوية والأمن الرقمي.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      {% if user %}
+        <a href="/dashboard" class="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-xl font-semibold text-white">لوحة التحكم</a>
+        <a href="/map" class="border border-green-300/40 hover:bg-green-500/10 px-6 py-3 rounded-xl font-semibold text-green-200">الخريطة التفاعلية</a>
+      {% else %}
+        <a href="/auth/login" class="bg-green-500 hover:bg-green-600 px-6 py-3 rounded-xl font-semibold text-white">تسجيل الدخول كعارض</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Purpose / about -->
+  <section class="mb-12 space-y-8">
+    <div class="flex flex-col md:flex-row gap-8 items-start">
+      <div class="md:w-1/3 space-y-4">
+        <h2 class="text-2xl font-bold text-gray-900">عن المنصة</h2>
+        <p class="text-gray-600 leading-relaxed">
+          تُعد هذه المنصة جزءًا من مشروع <strong>"مناصرة 2: تعزيز الصمود الرقمي للنساء ومكافحة العنف الرقمي في اليمن"</strong> المنفذ من قبل مركز دراسات السلام والمُناخ (CPCS). تهدف المنصة إلى خلق أدوات رقمية لرصد حالات العنف الرقمي الموجهة ضد النساء، وتوفير بيانات موثوقة للبحوث والتخطيط وصنع القرار.
+        </p>
+      </div>
+      <div class="md:w-2/3 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card">
+          <h3 class="font-bold text-gray-900 mb-2">الرصد والتوثيق</h3>
+          <p class="text-sm text-gray-600">نماذج لإدخال الحوادث، توثيق المصادر، التصنيف حسب الفئة، وإرفاق الملاحظات والملفات وفق ضوابط الحماية.</p>
+        </div>
+        <div class="card">
+          <h3 class="font-bold text-gray-900 mb-2">التحليل واللوحة</h3>
+          <p class="text-sm text-gray-600">واجهة لتحليل البيانات وعرض الاتجاهات والأنماط، مع لوحات داخلية تفصل العرض الداخلي عن العرض العام.</p>
+        </div>
+        <div class="card">
+          <h3 class="font-bold text-gray-900 mb-2">الخريطة التفاعلية</h3>
+          <p class="text-sm text-gray-600">خريطة تفاعلية تظهر التوزيع الجغرافي للعنف الرقمي مع ملخصات إحصائية ورسوم بيانية.</p>
+        </div>
+        <div class="card">
+          <h3 class="font-bold text-gray-900 mb-2">إدارة الصلاحيات</h3>
+          <p class="text-sm text-gray-600">لوحة تحكم للمستخدمين بصلاحيات متعددة: مسؤول النظام، مدخل البيانات، المراجع، المشاهد.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold text-gray-900 mb-8 text-right">كيف تعمل</h2>
+    <ol class="list-decimal list-inside space-y-4 text-gray-600 leading-relaxed">
+      <li>تُدخل الحوادث عبر نموذج توثيق آمن ومراعي للخصوصية (إخفاء الهوية افتراضيًا).</li>
+      <li>يُصنف كل حالة حسب نوع العنف، المنصة المصدر، الشدة والموقع الجغرافي.</li>
+      <li>تُراجع البيانات وتُوثق من قبل المراجع، ثم تُعرض على اللوحة الداخلية والخريطة.</li>
+      <li>تُزامن الخريطة تلقائيًا مع المنصة، وتُوفر حالة آخر تحديث وسجل تنبيهات.</li>
+      <li>تُسلم المنصة والخريطة مع أدلة استخدام وسياسات خصوصية وأمن بيانات.</li>
+    </ol>
+  </section>
+
+  <!-- Roles -->
+  <section class="mb-12">
+    <h2 class="text-2xl font-bold text-gray-900 mb-6 text-right">صلاحيات المستخدمين</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {% for role, (ar, en) in [("admin", ("المسؤول عن النظام", "System Admin")), ("data_entry", ("مدخل البيانات", "Data Entry")), ("reviewer", ("المراجع / المدقق", "Reviewer")), ("viewer", ("المشاهد", "Viewer"))] %}
+      <div class="card">
+        <div class="flex justify-between items-start mb-2">
+          <span class="font-bold text-gray-900">{{ ar }}</span>
+          <span class="text-xs text-gray-400">{{ en }}</span>
+        </div>
+        <p class="text-sm text-gray-600">{% if role == "admin" %}إدارة كاملة للمستخدمين والبيانات والإعدادات.{% elif role == "data_entry" %}إدخال وتعديل الحالات وتوثيق المصادر.{% elif role == "reviewer" %}مراجعة والتحقق من الحالات واعتمادها.{% else %}عرض البيانات واللوحات والخرائط فقط للقراءة.{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="rounded-2xl bg-gray-100 p-8 md:p-12 text-right border border-gray-200">
+    <h2 class="text-2xl font-bold text-gray-900 mb-3">جاهز للبدء؟</h2>
+    <p class="text-gray-600 mb-6">تسجيل الدخول باستخدام أحد حسابات العرض التجريبي لاستعراض المنصة.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+      <div class="flex items-center gap-2 text-gray-700"><span class="text-cpcs-600">●</span> admin / Admin123! — مسؤول النظام</div>
+      <div class="flex items-center gap-2 text-gray-700"><span class="text-cpcs-600">●</span> data_entry / Entry123! — مدخل بيانات</div>
+      <div class="flex items-center gap-2 text-gray-700"><span class="text-cpcs-600">●</span> reviewer / Review123! — مراجع</div>
+      <div class="flex items-center gap-2 text-gray-700"><span class="text-cpcs-600">●</span> viewer / View123! — مشاهد</div>
+    </div>
+    <a href="/auth/login" class="mt-4 inline-block bg-gray-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-semibold">تسجيل الدخول</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة التحكم — CPCS{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+  <div class="card">
+    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">إجمالي الحالات</div>
+    <div class="text-2xl font-bold text-gray-900 stat">{{ stats.total }}</div>
+  </div>
+  <div class="card">
+    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">قيد الانتظار</div>
+    <div class="text-2xl font-bold text-amber-600 stat">{{ stats.pending }}</div>
+  </div>
+  <div class="card">
+    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">تحت المراجعة</div>
+    <div class="text-2xl font-bold text-blue-600 stat">{{ stats.reviewed }}</div>
+  </div>
+  <div class="card">
+    <div class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">موثق / مغلق</div>
+    <div class="text-2xl font-bold text-green-600 stat">{{ stats.verified + stats.resolved }}</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  <!-- Recent incidents -->
+  <div class="lg:col-span-2 card">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-gray-900">أحدث الحالات المسجلة</h3>
+      <a href="/incidents" class="text-sm text-cpcs-600 hover:underline">عرض جميع الحالات</a>
+    </div>
+    <div class="table-wrap">
+      <table class="w-full text-sm text-left rtl:text-right">
+        <thead>
+          <tr class="border-b border-gray-200">
+            <th class="pb-3 text-gray-500 font-semibold">رقم الحالة</th>
+            <th class="pb-3 text-gray-500 font-semibold">العنوان</th>
+            <th class="pb-3 text-gray-500 font-semibold">النوع</th>
+            <th class="pb-3 text-gray-500 font-semibold">الحالة</th>
+            <th class="pb-3 text-gray-500 font-semibold">التاريخ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for inc in recent %}
+          <tr>
+            <td class="py-3 text-gray-900 font-medium">{{ inc.case_number }}</td>
+            <td class="py-3 text-gray-700">{{ inc.title }}</td>
+            <td class="py-3 text-gray-600">{{ inc.violence_type or "-" }}</td>
+            <td class="py-3">
+              <span class="badge badge-{{ inc.status }}">{{ (inc.status|string) }}</span>
+            </td>
+            <td class="py-3 text-gray-500">{{ inc.reported_date.strftime("%Y-%m-%d") if inc.reported_date else "-" }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="py-4 text-center text-gray-500">لا توجد حالات مسجلة بعد.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="card space-y-3">
+    <h3 class="font-bold text-gray-900 mb-3">الإجراءات السريعة</h3>
+    {% if user.role in ("admin", "data_entry") %}
+    <a href="/incidents/new" class="block w-full text-right bg-cpcs-600 hover:bg-cpcs-700 text-white py-3 rounded-lg font-semibold text-center">إضافة حالة جديدة</a>
+    {% endif %}
+    <a href="/map" class="block w-full text-right bg-blue-50 hover:bg-blue-100 text-blue-700 py-3 rounded-lg font-semibold text-center border border-blue-100">فتح الخريطة التفاعلية</a>
+    {% if user.role == "admin" %}
+    <a href="/users" class="block w-full text-right bg-indigo-50 hover:bg-indigo-100 text-indigo-700 py-3 rounded-lg font-semibold text-center border border-indigo-100">إدارة المستخدمين</a>
+    <a href="/settings" class="block w-full text-right bg-gray-50 hover:bg-gray-100 text-gray-700 py-3 rounded-lg font-semibold text-center border border-gray-200">الخصوصية والأمان</a>
+    {% endif %}
+    <div class="pt-3 border-t border-gray-100">
+      <p class="text-xs text-gray-500">المستخدم الحالي: <strong>{{ user.full_name }}</strong> — <span class="role-pill">{{ user.role }}</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- Stats summary (charts placeholders as cards) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="card">
+    <h3 class="font-bold text-gray-900 mb-4">التوزيع حسب نوع العنف</h3>
+    <div class="space-y-3">
+      {% for vtype, count in by_type.items() %}
+      <div class="flex justify-between items-center">
+        <span class="text-sm text-gray-700">{{ vtype }}</span>
+        <span class="text-sm font-semibold text-gray-900">{{ count }}</span>
+      </div>
+      {% else %}
+      <div class="text-sm text-gray-500 text-center py-4">لا توجد بيانات بعد.</div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <h3 class="font-bold text-gray-900 mb-4">التوزيع حسب المنصة المصدر</h3>
+    <div class="space-y-3">
+      {% for platform, count in by_platform.items() %}
+      <div class="flex justify-between items-center">
+        <span class="text-sm text-gray-700">{{ platform }}</span>
+        <span class="text-sm font-semibold text-gray-900">{{ count }}</span>
+      </div>
+      {% else %}
+      <div class="text-sm text-gray-500 text-center py-4">لا توجد بيانات بعد.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

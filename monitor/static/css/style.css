@@ -1,0 +1,112 @@
+/* CPCS Digital Monitoring Platform — custom styles */
+
+:root {
+  --cpcs-green: #16a34a;
+}
+
+/* RTL page adjustments */
+[dir="rtl"] .text-left { text-align: right !important; }
+[dir="rtl"] .text-right { text-align: left !important; }
+[dir="rtl"] .ml-auto { margin-right: auto !important; margin-left: 0 !important; }
+[dir="rtl"] .mr-2 { margin-left: 0.5rem !important; margin-right: 0 !important; }
+[dir="rtl"] .ml-2 { margin-right: 0.5rem !important; margin-left: 0 !important; }
+[dir="rtl"] .ml-3 { margin-right: 0.75rem !important; margin-left: 0 !important; }
+[dir="rtl"] .pl-4 { padding-right: 1rem !important; padding-left: 0 !important; }
+[dir="rtl"] .pr-4 { padding-left: 1rem !important; padding-right: 0 !important; }
+
+body {
+  font-family: "Segoe UI", Roboto, Tahoma, "Arial", sans-serif;
+}
+
+.rtl-layout {
+  /* Ensure Arabic numerals and punctuation flow naturally */
+}
+
+nav a, .btn {
+  transition: all 0.2s ease;
+}
+
+/* Map */
+#map {
+  height: 60vh;
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+.leaflet-popup-content-wrapper {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  direction: rtl;
+}
+
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.badge-pending { background: #fef3c7; color: #92400e; }
+.badge-reviewed { background: #dbeafe; color: #1e40af; }
+.badge-verified { background: #d1fae5; color: #065f46; }
+.badge-resolved { background: #e5e7eb; color: #374151; }
+.badge-archived { background: #f3f4f6; color: #4b5563; }
+
+/* Role pill */
+.role-pill {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.5rem;
+}
+
+/* Form helpers */
+.field-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.35rem;
+}
+.field-hint {
+  font-size: 0.78rem;
+  color: #6b7280;
+  margin-top: 0.2rem;
+}
+
+/* Cards */
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+}
+
+/* Stat cards */
+.stat {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Table responsiveness */
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* Scrollbar (subtle) */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* RTL fix for Tailwind flex reverse where needed */
+[dir="rtl"] .flex-row-reverse-custom { flex-direction: row-reverse; }
+
+/* Print-friendly */
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  main { padding: 0; }
+  .card { border: 1px solid #000; box-shadow: none; }
+}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}الخريطة التفاعلية — CPCS{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  #map { height: 70vh; width: 100%; border: 1px solid #e5e7eb; border-radius: 0.75rem; background: #fff; }
+  .leaflet-popup-content-wrapper { direction: rtl; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  .leaflet-control-attribution { font-size: 11px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col lg:flex-row gap-6">
+  <!-- Controls -->
+  <div class="lg:w-1/4 flex-shrink-0 space-y-4">
+    <div class="card sticky top-6">
+      <h3 class="font-bold text-gray-900 mb-3">عوامل التصفية</h3>
+      <form id="mapFilter" class="space-y-3" onsubmit="return false;">
+        <div>
+          <label class="field-label">الحالة</label>
+          <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+            <option value="">الكل</option>
+            {% for key, (ar, en) in statuses.items() %}
+            <option value="{{ key }}">{{ ar }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="field-label">نوع العنف</label>
+          <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+            <option value="">الكل</option>
+            {% for key, ar, en in violence_types %}
+            <option value="{{ key }}">{{ ar }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="button" onclick="refreshMap()" class="w-full bg-cpcs-600 hover:bg-cpcs-700 text-white py-2 rounded-lg font-semibold">تطبيق</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="font-bold text-gray-900 mb-3">حالة البيانات</h3>
+      <div class="text-sm text-gray-600 space-y-2">
+        <div class="flex justify-between"><span>آخر تحديث للبيانات</span><span id="lastUpdate" class="font-semibold">جاري التحميل…</span></div>
+        <div class="flex justify-between"><span>إجمالي العلامات على الخريطة</span><span id="markerCount" class="font-semibold">—</span></div>
+        <div class="flex justify-between"><span>المزامنة مع المنصة</span><span class="text-green-600 font-semibold">مفعلة (تلقائية)</span></div>
+      </div>
+      <p class="text-xs text-gray-500 mt-3">يتم مزامنة الخريطة تلقائيًا مع بيانات المنصة. في حال تعطل المزامنة أو ورود بيانات غير صالحة يُسجل تنبيه في سجل الأخطاء الداخلي.</p>
+    </div>
+
+    <div class="card bg-blue-50 border-blue-100">
+      <h3 class="font-bold text-blue-800 mb-2">ملاحظة أساسية</h3>
+      <p class="text-sm text-blue-700">البيانات المعروضة تُخفي هوية الضحايا افتراضيًا لحمايتها، conformeً لسياسات الخصوصية وأمن البيانات المعتمدة من CPCS.</p>
+    </div>
+  </div>
+
+  <!-- Map -->
+  <div class="lg:flex-1 min-w-0">
+    <div id="map"></div>
+    <div class="mt-3 flex justify-between items-center text-xs text-gray-500">
+      <span>البيان الجغرافي: OpenStreetKit contributors</span>
+      <span>منصة الرصد الرقمي — CPCS</span>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function(){
+    const map = L.map('map', { scrollWheelZoom: false }).setView([13.5779, 44.0209], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markers = {};
+    const statusColors = { pending:'#d97706', reviewed:'#2563eb', verified:'#16a34a', resolved:'#6b7280', archived:'#9ca3af' };
+    const severityRadius = { low:6, medium:9, high:13, critical:18 };
+
+    function loadMarkers(){
+      const form = document.getElementById('mapFilter');
+      const fd = new FormData(form);
+      const qs = new URLSearchParams(fd).toString();
+      fetch('/api/incidents/geojson?' + qs)
+        .then(r=>r.json())
+        .then(geojson=>{
+          // clear existing
+          Object.values(markers).forEach(m=>map.removeLayer(m));
+          Object.keys(markers).forEach(k=>delete markers[k]);
+
+          geojson.features.forEach(f=>{
+            const p = f.properties;
+            const [lng, lat] = f.geometry.coordinates;
+            const color = statusColors[p.status] || '#6b7280';
+            const radius = severityRadius[p.severity] || 9;
+            const circle = L.circleMarker([lat, lng], {
+              radius, fillColor: color, color:'#fff', weight:2, opacity:1, fillOpacity:0.85
+            }).addTo(map);
+            const anon = p.anonymized ? ' (بيانات المبلغ مخفية)' : '';
+            const reporter = p.reporter_name ? '— المبلغ: '+escapeHtml(p.reporter_name) : '';
+            circle.bindPopup(`
+              <div style="min-width:210px; direction:rtl; text-align:right;">
+                <div class="font-bold text-cpcs-700">${escapeHtml(p.case_number)}</div>
+                <div class="text-sm text-gray-700 mb-1">${escapeHtml(p.title)}</div>
+                <div class="text-xs text-gray-500 mb-2">${escapeHtml(p.violence_type||'-')} · ${escapeHtml(p.source_platform||'-')} · ${escapeHtml(p.governorate||'-')}</div>
+                <div class="text-xs mb-1">الحالة: <span class="font-semibold">${statusLabel(p.status)}</span></div>
+                <div class="text-xs mb-1">الشدة: <span class="font-semibold">${escapeHtml(p.severity||'-')}</span></div>
+                <div class="text-xs mb-2">التاريخ: ${formatDate(p.incident_date)}${anon}</div>
+                ${reporter?`<div class="text-xs text-gray-500">${reporter}</div>`:''}
+                <a href="/incidents/${p.id}" class="text-xs text-cpcs-600 underline underline-offset-2">عرض التفاصيل</a>
+              </div>
+            `);
+            markers[p.id] = circle;
+          });
+          document.getElementById('markerCount').textContent = geojson.features.length;
+          document.getElementById('lastUpdate').textContent = new Date().toLocaleString('ar-SA');
+        });
+    }
+
+    window.refreshMap = loadMarkers;
+    loadMarkers();
+  })();
+
+  function escapeHtml(t){ if(!t)return""; const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+  function statusLabel(s){ const l={pending:'قيد الانتظار',reviewed:'تحت المراجعة',verified:'موثق',resolved:'مغلق',archived:'مؤرشف'}; return l[s]||s; }
+  function formatDate(iso){ if(!iso)return"-"; try{ return new Date(iso).toLocaleDateString('ar-SA'); }catch(e){ return iso; } }
+</script>
+{% endblock %}

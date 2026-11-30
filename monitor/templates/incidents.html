@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}السجل والحالات — CPCS{% endblock %}
+
+{% block content %}
+<div class="flex flex-col md:flex-row gap-4 mb-6 items-end">
+  <div class="flex-1">
+    <h2 class="text-2xl font-bold text-gray-900">سجل الحالات الموثقة</h2>
+    <p class="text-gray-600 text-sm">إجمالي الحالات المطابقة: <strong>{{ total }}</strong></p>
+  </div>
+  {% if user.role in ("admin", "data_entry") %}
+  <div>
+    <a href="/incidents/new" class="bg-cpcs-600 hover:bg-cpcs-700 text-white px-5 py-2.5 rounded-lg font-semibold">إضافة حالة جديدة</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<form class="card mb-6 p-5 grid grid-cols-1 md:grid-cols-4 gap-4" method="GET" action="/incidents">
+  <div>
+    <label class="field-label">بحث (عنوان/وصف/رقم حالة)</label>
+    <input name="q" value="{{ filters.q }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+  </div>
+  <div>
+    <label class="field-label">الحالة</label>
+    <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+      <option value="">الكل</option>
+      {% for key, (ar, en) in statuses.items() %}
+      <option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ ar }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="field-label">نوع العنف</label>
+    <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+      <option value="">الكل</option>
+      {% for key, ar, en in violence_types %}
+      <option value="{{ key }}" {% if filters.type == key %}selected{% endif %}>{{ ar }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="field-label">المحافظة</label>
+    <select name="gov" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+      <option value="">الكل</option>
+      {% for key, ar, en in governorates %}
+      <option value="{{ key }}" {% if filters.gov == key %}selected{% endif %}>{{ ar }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+<div class="table-wrap">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50">
+      <tr class="border-b border-gray-200">
+        <th class="py-3 px-4 text-gray-500 font-semibold text-right">رقم الحالة</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-right">العنوان</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-right">النوع / المصدر</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-right">الموقع</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-right">الشدة</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-right">الحالة</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-center">التاريخ</th>
+        <th class="py-3 px-4 text-gray-500 font-semibold text-center">إجراءات</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for inc in incidents %}
+      <tr class="hover:bg-gray-50/50">
+        <td class="py-3 px-4 text-gray-900 font-medium">{{ inc.case_number }}</td>
+        <td class="py-3 px-4 text-gray-700 max-w-[200px] truncate" title="{{ inc.title }}">{{ inc.title }}</td>
+        <td class="py-3 px-4 text-gray-600">
+          <div class="text-sm">{{ inc.violence_type or "-" }}</div>
+          <div class="text-xs text-gray-400">{{ inc.source_platform or "-" }}</div>
+        </td>
+        <td class="py-3 px-4 text-gray-600">
+          <div class="text-sm">{{ inc.location_governorate or "-" }}</div>
+          <div class="text-xs text-gray-400">{{ inc.location_city or "" }}</div>
+        </td>
+        <td class="py-3 px-4">
+          <span class="text-xs font-semibold px-2 py-1 rounded bg-gray-100 text-gray-700">{{ inc.severity or "-" }}</span>
+        </td>
+        <td class="py-3 px-4">
+          <span class="badge badge-{{ inc.status }}">{{ (inc.status|string) }}</span>
+        </td>
+        <td class="py-3 px-4 text-center text-gray-500">{{ inc.reported_date.strftime("%Y-%m-%d") if inc.reported_date else "-" }}</td>
+        <td class="py-3 px-4 text-center">
+          <a href="/incidents/{{ inc.id }}" class="text-cpcs-600 text-sm hover:underline">عرض</a>
+          {% if user.role in ("admin", "data_entry") %}
+          <span class="ml-2 text-gray-300">|</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="py-8 text-center text-gray-500">لا توجد حالات مطابقة.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if pages > 1 %}
+<div class="flex items-center justify-between mt-6 text-sm">
+  <div class="text-gray-600">الصفحة {{ page }} من {{ pages }}</div>
+  <div class="flex gap-1">
+    {% for p in range(1, pages + 1) %}
+    <a href="?q={{ filters.q }}&status={{ filters.status }}&type={{ filters.type }}&gov={{ filters.gov }}&page={{ p }}" class="px-3 py-1.5 rounded border {% if p == page %}bg-cpcs-600 text-white border-cpcs-600{% else %}bg-white text-gray-600 border-gray-300 hover:bg-gray-50{% endif %}">{{ p }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

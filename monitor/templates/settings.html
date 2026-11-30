@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}الإعدادات — الخصوصية وأمن البيانات — CPCS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <h2 class="text-2xl font-bold text-gray-900 mb-6">سياسات الخصوصية وأمن البيانات</h2>
+
+  <div class="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm mb-8">
+    <p class="text-gray-600 leading-relaxed mb-6">
+      تُطبق المنصة مبادئ الخصوصية وإخفاء الهوية والأمن الرقمي على جميع البيانات المتعلقة بالعنف الرقمي الموجه ضد النساء. فيما يلي السياسات المعتمدة حسب متطلبات مركز دراسات السلام والمُناخ (CPCS):
+    </p>
+
+    <h3 class="font-bold text-gray-900 mb-2">1. إخفاء الهوية وحماية الضحايا</h3>
+    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-6">
+      <li>تُخفي هوية الضحية افتراضيًا في جميع التقارير العامة والخريطة التفاعلية.</li>
+      <li>بيانات المبلغ (اسم، تواصل) تُحفظ بشكل منفصل ومقيدة الوصول (مسؤول النظام والمراجع فقط).</li>
+      <li>يُمنع نشر أي بيانات تحدد هوية الضحية إلا بموافقة خطية صريحة منها.</li>
+    </ul>
+
+    <h3 class="font-bold text-gray-900 mb-2">2. إدارة الصلاحيات</h3>
+    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-6">
+      <li>أربعة أدوار: مسؤول النظام، مدخل البيانات، المراجع، المشاهد — لكل منها صلاحيات محددة.</li>
+      <li>فصل واضح بين العرض الداخلي (للفريق) والعرض العام (للمستفيدين والجمهور).</li>
+      <li>سجل تدقيق (Audit Log) يُسجل كل إجراء创建/تعديل/حذف مع اسم المستخدم والوقت.</li>
+    </ul>
+
+    <h3 class="font-bold text-gray-900 mb-2">3. أمان البيانات والنسخ الاحتياطي</h3>
+    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-6">
+      <li>تشفير الاتصال (HTTPS) في بيئة الإنتاج.</li>
+      <li>نسخ احتياطي دوري لقاعدة البيانات والملفات المرفقة.</li>
+      <li>سياسة احتفاظ بالبيانات تُراجع دوريًا وتُحذف البيانات غير الضرورية وفق الاتفاق مع CPCS.</li>
+    </ul>
+
+    <h3 class="font-bold text-gray-900 mb-2">4. الاستدامة والتشغيل</h3>
+    <ul class="list-disc list-inside text-gray-600 space-y-2 mb-6">
+      <li>دليل مستخدم موحد للمنصة والخريطة يشمل الدخول، الصلاحيات، إدخال البيانات، المراجعة، التحديث، النسخ الاحتياطي والتعامل مع الأعطال.</li>
+      <li>قائمة إرشادية للصيانة الدورية والتحديثات الأمنية ومؤشرات الأداء.</li>
+    </ul>
+  </div>
+
+  {% if user.role == "admin" %}
+  <div class="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm">
+    <h3 class="font-bold text-gray-900 mb-4">تحرير السياسات (مسؤول النظام)</h3>
+    <form method="POST" action="/settings" class="space-y-5">
+      <div>
+        <label class="field-label">سياسة الخصوصية (نص)</label>
+        <textarea name="privacy_policy" rows="5" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">{{ settings.privacy_policy or '' }}</textarea>
+      </div>
+      <div>
+        <label class="field-label">سياسة الاحتفاظ بالبيانات</label>
+        <textarea name="data_retention" rows="3" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">{{ settings.data_retention or '' }}</textarea>
+      </div>
+      <button type="submit" class="bg-cpcs-600 hover:bg-cpcs-700 text-white px-6 py-2.5 rounded-lg font-semibold">حفظ السياسات</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl">
+    <p class="text-amber-800 text-sm">تحرير السياسات متاح لمسؤول النظام فقط.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'create' %}إضافة حالة جديدة{% else %}تعديل الحالة{% endif %} — CPCS{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="bg-white p-8 md:p-10 rounded-2xl border border-gray-200 shadow-sm">
+    <div class="flex justify-between items-start mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">{% if mode == 'create' %}إضافة حالة توثيق جديدة{% else %}تعديل حالة{% endif %}</h2>
+        <p class="text-gray-600 text-sm">جميع الحقول التي تمس هوية الضحية مخفية افتراضيًا (إخفاء الهوية).</p>
+      </div>
+      <a href="/incidents" class="text-sm text-cpcs-600 hover:underline">العودة إلى السجل</a>
+    </div>
+
+    <form method="POST" action="{% if mode == 'create' %}/incidents/new{% else %}/incidents/{{ incident.id }}/edit{% endif %}" class="space-y-6" novalidate>
+      {% if mode == 'edit' %}
+      <input type="hidden" name="case_number" value="{{ incident.case_number }}">
+      {% endif %}
+
+      <!-- Basic -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="field-label">عنوان الحالة <span class="text-red-500">*</span></label>
+          <input name="title" type="text" required value="{% if incident %}{{ incident.title }}{% endif %}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+        </div>
+        <div>
+          <label class="field-label">نوع العنف</label>
+          <select name="violence_type" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+            <option value="">اختر النوع</option>
+            {% for key, ar, en in violence_types %}
+            <option value="{{ key }}" {% if incident and incident.violence_type == key %}selected{% endif %}>{{ ar }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">وصف الحادثة</label>
+        <textarea name="description" rows="4" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">{% if incident %}{{ incident.description or '' }}{% endif %}</textarea>
+        <p class="field-hint">صف ما حدث دون الإفصاح عن هوية الضحية إلا عند الضرورة وبموافقتها.</p>
+      </div>
+
+      <!-- Source & classification -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="field-label">المنصة المصدر</label>
+          <select name="source_platform" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+            <option value="">اختر المنصة</option>
+            {% for key, ar, en in source_platforms %}
+            <option value="{{ key }}" {% if incident and incident.source_platform == key %}selected{% endif %}>{{ ar }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="field-label">الشدة</label>
+          <select name="severity" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+            <option value="">اختر الشدة</option>
+            <option value="low" {% if incident and incident.severity == 'low' %}selected{% endif %}>منخفضة</option>
+            <option value="medium" {% if incident and incident.severity == 'medium' %}selected{% endif %}>متوسطة</option>
+            <option value="high" {% if incident and incident.severity == 'high' %}selected{% endif %}>عالية</option>
+            <option value="critical" {% if incident and incident.severity == 'critical' %}selected{% endif %}>حرجة</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">كلمات مفتاحية (افصل بالفاصلة)</label>
+          <input name="keywords" type="text" value="{% if incident %}{{ incident.keywords | join(', ') if incident.keywords else '' }}{% endif %}" placeholder="مثل: تعز، فيسبوك، تشهير" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="bg-gray-50 p-5 rounded-xl border border-gray-100">
+        <h3 class="font-bold text-gray-900 mb-3">الموقع الجغرافي (للخريطة التفاعلية)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-2">
+            <label class="field-label">المحافظة</label>
+            <select name="location_governorate" id="location_governorate" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+              <option value="">اختر المحافظة</option>
+              {% for key, ar, en in governorates %}
+              <option value="{{ key }}" {% if incident and incident.location_governorate == key %}selected{% endif %}>{{ ar }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">المدينة</label>
+            <input name="location_city" id="location_city" type="text" value="{% if incident %}{{ incident.location_city or '' }}{% endif %}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+          </div>
+          <div>
+            <label class="field-label">خط العرض (Latitude)</label>
+            <input name="latitude" type="number" step="any" value="{% if incident %}{{ incident.latitude or '' }}{% endif %}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+          </div>
+          <div>
+            <label class="field-label">خط الطول (Longitude)</label>
+            <input name="longitude" type="number" step="any" value="{% if incident %}{{ incident.longitude or '' }}{% endif %}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+          </div>
+        </div>
+        <p class="field-hint mt-2">يمكنك ترك الحقول فارغة إذا كان الموقع غير معروف. الخريطة تظهر الحالات التي تحمل إحداثيات فقط.</p>
+      </div>
+
+      <!-- Date & status -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="field-label">تاريخ وقوع الحادثة</label>
+          <input name="incident_date" type="datetime-local" value="{% if incident %}{{ incident.incident_date.strftime('%Y-%m-%dT%H:%M') if incident.incident_date else '' }}{% endif %}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+        </div>
+        <div>
+          <label class="field-label">الحالة</label>
+          <select name="status" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+            {% for key, (ar, en) in statuses.items() %}
+            <option value="{{ key }}" {% if incident and incident.status == key %}selected{% endif %}>{{ ar }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="flex items-end">
+          <label class="flex items-center gap-2 cursor-pointer text-sm">
+            <input type="checkbox" name="is_duplicate" value="on" {% if incident and incident.is_duplicate %}checked{% endif %}>
+            حالة مكررة
+          </label>
+        </div>
+      </div>
+
+      <!-- Privacy -->
+      <div class="bg-green-50 p-5 rounded-xl border border-green-100">
+        <h3 class="font-bold text-green-800 mb-3">الخصوصية وحماية البيانات</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 cursor-pointer text-sm text-green-800">
+              <input type="checkbox" name="anonymized" value="on" {% if incident is none or incident.anonymized %}checked{% endif %} checked>
+              إخفاء هوية الضحية (افتراضي)
+            </label>
+          </div>
+          <div>
+            <label class="field-label">اسم المبلغ (اختياري، سري)</label>
+            <input name="reporter_name" type="text" value="{% if incident %}{{ incident.reporter_name or '' }}{% endif %}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+          </div>
+          <div>
+            <label class="field-label">طريقة تواصل المبلغ (اختياري)</label>
+            <input name="reporter_contact" type="text" value="{% if incident %}{{ incident.reporter_contact or '' }}{% endif %}" placeholder="هاتف / بريد" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+          </div>
+        </div>
+        <p class="field-hint text-green-700 mt-2">بيانات المبلغ تُعامل بسرية تامة ولا تُعرض للعام إلا بموافقة صريحة.</p>
+      </div>
+
+      <!-- Attachments / notes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="field-label">مرفقات / روابط (افصل بالفاصلة)</label>
+          <input name="attachments" type="text" value="{% if incident %}{{ incident.attachments | join(', ') if incident.attachments else '' }}{% endif %}" placeholder="رابط لقطات شاشة، مستندات..." class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">
+        </div>
+        <div>
+          <label class="field-label">ملاحظات داخلية (المراجعة فقط)</label>
+          <textarea name="notes" rows="3" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cpcs-500 outline-none">{% if incident %}{{ incident.notes or '' }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t border-gray-100">
+        {% if mode == 'create' %}
+        <button type="submit" class="bg-cpcs-600 hover:bg-cpcs-700 text-white px-6 py-2.5 rounded-lg font-semibold">حفظ الحالة</button>
+        {% else %}
+        <button type="submit" class="bg-cpcs-600 hover:bg-cpcs-700 text-white px-6 py-2.5 rounded-lg font-semibold">تعديل الحالة</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Pre-select governorate on edit
+  const gov = document.getElementById('location_governorate');
+  if (gov) gov.dispatchEvent(new Event('change'));
+</script>
+{% endblock %}

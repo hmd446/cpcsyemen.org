@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل الحالة {{ incident.case_number }} — CPCS{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <div class="flex justify-between items-start mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900">تفاصيل الحالة</h2>
+      <div class="inline-flex items-center gap-2 mt-2">
+        <span class="badge badge-{{ incident.status }}">{{ (incident.status|string) }}</span>
+        {% if incident.is_duplicate %}<span class="badge bg-gray-100 text-gray-700">مكررة</span>{% endif %}
+        {% if incident.is_incomplete %}<span class="badge bg-gray-100 text-gray-700">غير مكتملة</span>{% endif %}
+      </div>
+    </div>
+    <div class="flex gap-2">
+      {% if user.role in ("admin", "data_entry") and incident.status in ("pending", "reviewed") %}
+      <a href="/incidents/{{ incident.id }}/edit" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold">تعديل</a>
+      {% endif %}
+      <a href="/incidents" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-5 py-2.5 rounded-lg font-semibold">العودة للسجل</a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Left: core info -->
+    <div class="lg:col-span-2 space-y-6">
+      <div class="card">
+        <h3 class="font-bold text-gray-900 mb-3">معلومات الحالة</h3>
+        <table class="w-full text-sm">
+          <tr><th class="py-2 text-gray-500 font-semibold w-1/3">رقم الحالة</th><td class="py-2 text-gray-900 font-medium">{{ incident.case_number }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">العنوان</th><td class="py-2 text-gray-700">{{ incident.title }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">الوصف</th><td class="py-2 text-gray-700">{{ incident.description or "غير محدد" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">نوع العنف</th><td class="py-2 text-gray-700">{{ incident.violence_type or "-" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">المنصة المصدر</th><td class="py-2 text-gray-700">{{ incident.source_platform or "-" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">الشدة</th><td class="py-2 text-gray-700">{{ incident.severity or "-" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">تاريخ الوقوع</th><td class="py-2 text-gray-700">{{ incident.incident_date.strftime("%Y-%m-%d") if incident.incident_date else "-" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">تاريخ الإبلاغ</th><td class="py-2 text-gray-700">{{ incident.reported_date.strftime("%Y-%m-%d %H:%M") if incident.reported_date else "-" }}</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold text-gray-900 mb-3">الموقع</h3>
+        <table class="w-full text-sm">
+          <tr><th class="py-2 text-gray-500 font-semibold">المحافظة</th><td class="py-2 text-gray-700">{{ incident.location_governorate or "-" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">المدينة</th><td class="py-2 text-gray-700">{{ incident.location_city or "-" }}</td></tr>
+          <tr><th class="py-2 text-gray-500 font-semibold">الإحداثيات</th><td class="py-2 text-gray-700">{% if incident.latitude and incident.longitude %}{{ "%.4f" % incident.latitude }}, {{ "%.4f" % incident.longitude }}{% else %}غير محددة{% endif %}</td></tr>
+        </table>
+        {% if incident.latitude and incident.longitude %}
+        <a href="/map" class="text-sm text-cpcs-600 hover:underline inline-flex items-center gap-1">عرض على الخريطة <span>→</span></a>
+        {% endif %}
+      </div>
+
+      {% if incident.keywords %}
+      <div class="card">
+        <h3 class="font-bold text-gray-900 mb-3">كلمات مفتاحية</h3>
+        <div class="flex flex-wrap gap-2">
+          {% for kw in incident.keywords %}
+          <span class="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">{{ kw }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if incident.attachments %}
+      <div class="card">
+        <h3 class="font-bold text-gray-900 mb-3">المرفقات</h3>
+        <ul class="list-disc list-inside text-sm text-gray-700 space-y-1">
+          {% for att in incident.attachments %}
+          <li>{{ att }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: privacy + actions -->
+    <div class="lg:col-span-1 space-y-6">
+      <div class="card bg-green-50 border-green-100">
+        <h3 class="font-bold text-green-800 mb-3">الخصوصية والأمان</h3>
+        <p class="text-sm text-green-700 mb-3">إخفاء الهوية: <span class="font-semibold">{% if incident.anonymized %}مفعل{% else %}غير مفعل{% endif %}</span></p>
+        {% if incident.reporter_name %}
+        <p class="text-xs text-gray-600">اسم المبلغ (سري): {{ incident.reporter_name }}</p>
+        {% endif %}
+        {% if incident.reporter_contact %}
+        <p class="text-xs text-gray-600">تواصل المبلغ (سري): {{ incident.reporter_contact }}</p>
+        {% endif %}
+        <p class="text-xs text-gray-500 mt-3">تُحفظ بيانات المبلغ بعناية وتُДоступ فقط للمRoles المخولة.</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold text-gray-900 mb-3">الملاحظات الداخلية</h3>
+        <p class="text-sm text-gray-700">{{ incident.notes or "لا توجد ملاحظات." }}</p>
+      </div>
+
+      <div class="card">
+        <h3 class="font-bold text-gray-900 mb-3">التتبع</h3>
+        <table class="w-full text-xs text-gray-500">
+          <tr><th class="py-1 text-right">أنشئ بواسطة</th><td class="py-1">{{ incident.creator.full_name if incident.creator else "-" }}</td></tr>
+          <tr><th class="py-1 text-right">تعديل أخير</th><td class="py-1">{{ incident.updated_at.strftime("%Y-%m-%d") if incident.updated_at else "-" }}</td></tr>
+        </table>
+      </div>
+
+      {% if user.role == "admin" %}
+      <form method="POST" action="/incidents/{{ incident.id }}/delete" onsubmit="return confirm('هل أنت متأكد من حذف هذه الحالة؟ لا يمكن التراجع عن ذلك.')" class="mt-2">
+        <button type="submit" class="w-full text-red-600 hover:bg-red-50 py-2 rounded-lg font-medium text-sm">حذف الحالة</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
