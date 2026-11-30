@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { AlertTriangle, ShieldCheck, MapPin, FileText, Clock } from "lucide-react";
 
 const VIOLENCE_TYPES = [
   { key: "hate_speech", ar: "خطاب الكراهية" },
@@ -64,7 +65,6 @@ export default function ReportPage() {
       data[key] = val as string;
     });
 
-    // Convert keywords and attachments from comma-separated to arrays
     const payload = {
       ...data,
       keywords: data.keywords.split(",").map((k) => k.trim()).filter(Boolean),
@@ -97,17 +97,17 @@ export default function ReportPage() {
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <Navbar />
         <main className="max-w-2xl mx-auto px-4 md:px-8 py-12">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-8 md:p-12 text-center shadow-lg">
-            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-6 text-green-600 dark:text-green-400 text-3xl">
-              ✅
+          <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 p-8 md:p-12 text-center shadow-lg">
+            <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-8 text-green-600 dark:text-green-400 text-4xl">
+              <ShieldCheck className="w-8 h-8" />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">تم إرسال البلاغ بنجاح</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-lg mx-auto">
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-4">تم إرسال البلاغ بنجاح</h2>
+            <p className="text-gray-600 dark:text-gray-400 mb-10 max-w-lg mx-auto leading-relaxed">
               thank you! تم استلام بلاغك وسيتم التعامل معه بسرية تامة وفقاً لسياسات الخصوصية وأمن البيانات المعتمدة من المركز.
             </p>
             <button
               onClick={() => setSubmitted(false)}
-              className="bg-cpcs-600 hover:bg-cpcs-700 text-white px-8 py-3 rounded-xl font-medium transition"
+              className="btn-primary w-auto"
             >
               الإبلاغ عن حالة أخرى
             </button>
@@ -122,176 +122,135 @@ export default function ReportPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 md:px-8 py-8">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-6 md:p-10 shadow-lg max-w-lg mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">إبلاغ عن حالة عنف رقمي</h1>
-            <p className="text-gray-600 dark:text-gray-400 text-sm">
+        <div className="bg-white dark:bg-gray-800 rounded-3xl border border-gray-200 dark:border-gray-700 p-6 md:p-10 shadow-lg max-w-lg mx-auto">
+          <div className="text-center mb-10">
+            <div className="w-12 h-12 rounded-xl bg-cpcs-600 flex items-center justify-center mx-auto mb-6 text-white text-xl font-black">
+              📋
+            </div>
+            <h1 className="text-3xl font-black text-gray-900 dark:text-white mb-3">إبلاغ عن حالة عنف رقمي</h1>
+            <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
               جميع البيانات تُعالج بسرية تامة. إخفاء الهوية مفعل افتراضياً لحماية الضحية.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-400 text-sm">
+            <div className="mb-8 p-6 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-400 text-sm leading-relaxed">
+              <AlertTriangle className="w-5 h-5 mr-2 mt-0.5" />
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="grid md:grid-cols-2 gap-5">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  عنوان الحالة <span className="text-red-500">*</span>
-                </label>
+                <label className="label-field">عنوان الحالة <span className="text-red-500">*</span></label>
                 <input
                   name="title"
                   type="text"
                   required
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
+                  className="input-field"
+                  placeholder="مثال: حملة تشهير تستهدف ناشطة"
                 />
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  نوع العنف
-                </label>
+                <label className="label-field">نوع العنف</label>
                 <select
                   name="violence_type"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
+                  className="select-field"
                 >
                   <option value="">اختر النوع</option>
                   {VIOLENCE_TYPES.map((t) => (
-                    <option key={t.key} value={t.key}>
-                      {t.ar}
-                    </option>
+                    <option key={t.key} value={t.key}>{t.ar}</option>
                   ))}
                 </select>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                وصف الحادثة
-              </label>
+              <label className="label-field">وصف الحادثة</label>
               <textarea
                 name="description"
                 rows={4}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
+                className="textarea-field"
+                placeholder="صف ما حدث دون الإفصاح عن هوية الضحية إلا عند الضرورة وبموافقتها."
               ></textarea>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  المنصة المصدر
-                </label>
-                <select
-                  name="source_platform"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-                >
+                <label className="label-field">المنصة المصدر</label>
+                <select name="source_platform" className="select-field">
                   <option value="">اختر المنصة</option>
                   {SOURCE_PLATFORMS.map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.ar}
-                    </option>
+                    <option key={p.key} value={p.key}>{p.ar}</option>
                   ))}
                 </select>
               </div>
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  الشدة
-                </label>
-                <select
-                  name="severity"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-                >
+                <label className="label-field">الشدة</label>
+                <select name="severity" className="select-field">
                   <option value="">اختر الشدة</option>
                   {SEVERITY.map((s) => (
-                    <option key={s.key} value={s.key}>
-                      {s.ar}
-                    </option>
+                    <option key={s.key} value={s.key}>{s.ar}</option>
                   ))}
                 </select>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                كلمات مفتاحية (افصل بين الكلمات بفاصلة)
-              </label>
+              <label className="label-field">كلمات مفتاحية (افصل بين الكلمات بفاصلة)</label>
               <input
                 name="keywords"
                 type="text"
                 placeholder="مثال: تعز، فيسبوك، تشهير"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
+                className="input-field"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                المحافظة
-              </label>
-                <select
-                  name="location_governorate"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-                >
-                  <option value="">اختر المحافظة</option>
-                  {GOVERNORATES.map((g) => (
-                    <option key={g.key} value={g.key}>
-                      {g.ar}
-                    </option>
-                  ))}
-                </select>
+              <label className="label-field">المحافظة</label>
+              <select name="location_governorate" className="select-field">
+                <option value="">اختر المحافظة</option>
+                {GOVERNORATES.map((g) => (
+                  <option key={g.key} value={g.key}>{g.ar}</option>
+                ))}
+              </select>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                  المدينة
-                </label>
-                <input
-                  name="location_city"
-                  type="text"
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-                />
+                <label className="label-field">المدينة</label>
+                <input name="location_city" type="text" className="input-field" />
               </div>
               <div className="grid md:grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    خط العرض (Latitude)
-                  </label>
-                  <input
-                    name="latitude"
-                    type="number"
-                    step="any"
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-                  />
+                  <label className="label-field">خط العرض (Latitude)</label>
+                  <input name="latitude" type="number" step="any" className="input-field" />
                 </div>
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    خط الطول (Longitude)
-                  </label>
-                  <input
-                    name="longitude"
-                    type="number"
-                    step="any"
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-                  />
+                  <label className="label-field">خط الطول (Longitude)</label>
+                  <input name="longitude" type="number" step="any" className="input-field" />
                 </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                تاريخ وقوع الحادثة
-              </label>
-              <input
-                name="incident_date"
-                type="datetime-local"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-              />
+              <label className="label-field">تاريخ وقوع الحادثة</label>
+              <input name="incident_date" type="datetime-local" className="input-field" />
             </div>
 
-            <div className="bg-cpcs-50 dark:bg-cpcs-900/20 p-4 rounded-xl border border-cpcs-100 dark:border-cpcs-900/30">
-              <h3 className="text-sm font-bold text-cpcs-800 dark:text-cpcs-300 mb-3">الخصوصية وحماية البيانات</h3>
+            <div className="bg-cpcs-50 dark:bg-cpcs-900/20 p-6 rounded-xl border border-cpcs-100 dark:border-cpcs-900/30">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-cpcs-100 dark:bg-cpcs-900/30 flex items-center justify-center text-cpcs-700 dark:text-cpcs-300 mt-0.5">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-cpcs-800 dark:text-cpcs-300">الخصوصية وحماية البيانات</h3>
+                  <p className="text-xs text-cpcs-700 dark:text-cpcs-400 mt-1">
+                    بيانات المبلغ (اسم، تواصل) تُحفظ بشكل منفصل ومقيدة الوصول (مسؤول النظام والمراجع فقط).
+                  </p>
+                </div>
+              </div>
               <div className="space-y-3 text-sm">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -302,39 +261,23 @@ export default function ReportPage() {
                   />
                   <span className="text-gray-700 dark:text-gray-300">إخفاء هوية الضحية (مفعل افتراضياً)</span>
                 </label>
-                <p className="text-xs text-cpcs-700 dark:text-cpcs-400">
-                  بيانات المبلغ (اسم، تواصل) تُحفظ بشكل منفصل ومقيدة الوصول (مسؤول النظام والمراجع فقط).
-                </p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                مرفقات / روابط (افصل بفاصلة)
-              </label>
-              <input
-                name="attachments"
-                type="text"
-                placeholder="روابط لقطات شاشة، مستندات..."
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-              />
+              <label className="label-field">مرفقات / روابط (افصل بفاصلة)</label>
+              <input name="attachments" type="text" placeholder="روابط لقطات شاشة، مستندات..." className="input-field" />
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                ملاحظات داخلية (اختياري)
-              </label>
-              <textarea
-                name="notes"
-                rows={3}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition"
-              ></textarea>
+              <label className="label-field">ملاحظات داخلية (اختياري)</label>
+              <textarea name="notes" rows={3} className="textarea-field" />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-cpcs-600 hover:bg-cpcs-700 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl transition shadow-lg shadow-cpcs-600/20"
+              className="w-full btn-primary py-4 text-lg"
             >
               {submitting ? "جاري الإرسال..." : "إرسال البلاغ"}
             </button>

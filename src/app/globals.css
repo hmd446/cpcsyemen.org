@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url("https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap");
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -12,6 +14,7 @@
     --popover-foreground: 222.2 84% 4.9%;
     --primary: 142.6 90.6% 47.8%;
     --primary-foreground: 355.7 100% 97.3%;
+    --primary-dark: 142.6 90.6% 35%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted: 210 40% 96.1%;
@@ -23,7 +26,10 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 142.6 90.6% 47.8%;
-    --radius: 0.75rem;
+    --radius: 0.875rem;
+    --cpcs-green: 142.6 90.6% 47.8%;
+    --cpcs-green-dark: 142.6 90.6% 35%;
+    --cpcs-green-light: 142.6 90.6% 94%;
   }
 
   .dark {
@@ -35,6 +41,7 @@
     --popover-foreground: 210 40% 98%;
     --primary: 142.6 90.6% 47.8%;
     --primary-foreground: 355.7 100% 97.3%;
+    --primary-dark: 142.6 90.6% 47.8%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
@@ -57,15 +64,114 @@
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 0;
   }
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-@layer utilities {
+@layer components {
+  .container-custom {
+    @apply max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  
+  .section {
+    @apply py-16 lg:py-24;
+  }
+  
+  .section-heading {
+    @apply text-center mb-12;
+  }
+  
+  .section-heading h2 {
+    @apply text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight;
+  }
+  
+  .section-heading p {
+    @apply text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed;
+  }
+  
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-cpcs-600 hover:bg-cpcs-700 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-cpcs-600/25 focus:outline-none focus:ring-2 focus:ring-cpcs-500 focus:ring-offset-2 disabled:opacity-60 disabled:pointer-events-none;
+  }
+  
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cpcs-500 focus:ring-offset-2;
+  }
+  
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold rounded-xl transition-all duration-200 focus:outline-none;
+  }
+  
+  .card {
+    @apply bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 hover:shadow-xl;
+  }
+  
+  .card-hover {
+    @apply hover:border-cpcs-600/50 dark:hover:border-cpcs-500/50;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition-all duration-200;
+  }
+  
+  .select-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition-all duration-200 appearance-none;
+  }
+  
+  .textarea-field {
+    @apply w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-cpcs-500 focus:border-cpcs-500 outline-none transition-all duration-200;
+  }
+  
+  .label-field {
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5;
+  }
+  
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.75 rounded-full text-xs font-semibold border;
+  }
+  
+  .badge-primary {
+    @apply bg-cpcs-50 dark:bg-cpcs-900/20 text-cpcs-700 dark:text-cpcs-300 border-cpcs-100 dark:border-cpcs-900/30;
+  }
+  
+  .badge-success {
+    @apply bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-100 dark:border-green-900/30;
+  }
+  
+  .badge-warning {
+    @apply bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border-amber-100 dark:border-amber-900/30;
+  }
+  
+  .badge-info {
+    @apply bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-blue-100 dark:border-blue-900/30;
+  }
+  
   .rtl {
     direction: rtl;
     text-align: right;
   }
+  
   .ltr {
     direction: ltr;
     text-align: left;
   }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+}
+
+html[dir="rtl"] .section-heading h2,
+html[dir="rtl"] .card-hover {
+  text-align: right;
 }
